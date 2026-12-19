@@ -1,7 +1,11 @@
 from datetime import timedelta
 import logging
 
-from homeassistant.components.sensor import SensorDeviceClass, SensorEntity
+from homeassistant.components.sensor import (
+    SensorDeviceClass,
+    SensorEntity,
+    SensorStateClass,
+)
 from homeassistant.core import callback
 from homeassistant.helpers.update_coordinator import CoordinatorEntity
 from . import ModbusCoordinator
@@ -54,7 +58,7 @@ class SolarPowerRegOne(CoordinatorEntity, SensorEntity):
         return "mdi:solar-power-variant"
 
     @property
-    def state(self):
+    def native_value(self):
         """Return the state of the sensor."""
         _LOGGER.debug("Getting State for Solar Power Register One state")
         return self._state
@@ -75,7 +79,12 @@ class SolarPowerRegOne(CoordinatorEntity, SensorEntity):
         return SensorDeviceClass.POWER
 
     @property
-    def unit_of_measurement(self):
+    def state_class(self) -> str:
+        """Return state class."""
+        return SensorStateClass.MEASUREMENT
+
+    @property
+    def native_unit_of_measurement(self):
         """Return the unit of measurement."""
         return "W"
 
@@ -118,7 +127,7 @@ class SolarPowerRegTwo(CoordinatorEntity, SensorEntity):
         return "mdi:solar-power-variant"
 
     @property
-    def state(self):
+    def native_value(self):
         """Return the state of the sensor."""
         return self._state
 
@@ -140,7 +149,12 @@ class SolarPowerRegTwo(CoordinatorEntity, SensorEntity):
         return SensorDeviceClass.POWER
 
     @property
-    def unit_of_measurement(self):
+    def state_class(self) -> str:
+        """Return state class."""
+        return SensorStateClass.MEASUREMENT
+
+    @property
+    def native_unit_of_measurement(self):
         """Return the unit of measurement."""
         return "W"
 
@@ -178,7 +192,7 @@ class CurrentPowerUsageOne(CoordinatorEntity, SensorEntity):
         return "mdi:flash"
 
     @property
-    def state(self):
+    def native_value(self):
         """Return the state of the sensor."""
         return self._state
 
@@ -200,7 +214,12 @@ class CurrentPowerUsageOne(CoordinatorEntity, SensorEntity):
         return SensorDeviceClass.POWER
 
     @property
-    def unit_of_measurement(self):
+    def state_class(self) -> str:
+        """Return state class."""
+        return SensorStateClass.MEASUREMENT
+
+    @property
+    def native_unit_of_measurement(self):
         """Return the unit of measurement."""
         return "W"
 
@@ -238,7 +257,7 @@ class CurrentPowerUsageTwo(CoordinatorEntity, SensorEntity):
         return "mdi:flash"
 
     @property
-    def state(self):
+    def native_value(self):
         """Return the state of the sensor."""
         return self._state
 
@@ -260,7 +279,12 @@ class CurrentPowerUsageTwo(CoordinatorEntity, SensorEntity):
         return SensorDeviceClass.POWER
 
     @property
-    def unit_of_measurement(self):
+    def state_class(self) -> str:
+        """Return state class."""
+        return SensorStateClass.MEASUREMENT
+
+    @property
+    def native_unit_of_measurement(self):
         """Return the unit of measurement."""
         return "W"
 
@@ -319,7 +343,7 @@ class BatteryState(CoordinatorEntity, SensorEntity):
                 return "mdi:battery-10"
 
     @property
-    def state(self):
+    def native_value(self):
         """Return the state of the sensor."""
         return self._state
 
@@ -336,10 +360,15 @@ class BatteryState(CoordinatorEntity, SensorEntity):
     @property
     def device_class(self) -> str:
         """Return device class."""
-        return SensorDeviceClass.POWER
+        return SensorDeviceClass.BATTERY
 
     @property
-    def unit_of_measurement(self):
+    def state_class(self) -> str:
+        """Return state class."""
+        return SensorStateClass.MEASUREMENT
+
+    @property
+    def native_unit_of_measurement(self):
         """Return the unit of measurement."""
         return "%"
 
@@ -380,7 +409,7 @@ class NetworkUsage(CoordinatorEntity, SensorEntity):
             return "mdi:transmission-tower-export"
 
     @property
-    def state(self):
+    def native_value(self):
         """Return the state of the sensor."""
         return self._state
 
@@ -402,7 +431,12 @@ class NetworkUsage(CoordinatorEntity, SensorEntity):
         return SensorDeviceClass.POWER
 
     @property
-    def unit_of_measurement(self):
+    def state_class(self) -> str:
+        """Return state class."""
+        return SensorStateClass.MEASUREMENT
+
+    @property
+    def native_unit_of_measurement(self):
         """Return the unit of measurement."""
         return "W"
 
@@ -443,7 +477,7 @@ class BatteryUsage(CoordinatorEntity, SensorEntity):
             return "mdi:battery-arrow-down"
 
     @property
-    def state(self):
+    def native_value(self):
         """Return the state of the sensor."""
         return self._state
 
@@ -465,7 +499,12 @@ class BatteryUsage(CoordinatorEntity, SensorEntity):
         return SensorDeviceClass.POWER
 
     @property
-    def unit_of_measurement(self):
+    def state_class(self) -> str:
+        """Return state class."""
+        return SensorStateClass.MEASUREMENT
+
+    @property
+    def native_unit_of_measurement(self):
         """Return the unit of measurement."""
         return "W"
 

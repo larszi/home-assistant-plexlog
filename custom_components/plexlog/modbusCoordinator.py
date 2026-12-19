@@ -113,14 +113,23 @@ class ModbusCoordinator(DataUpdateCoordinator):
     
 
     async def read_one_input_register(self, register):
-        """Read one input register."""
+        """Read one input register.
+
+        Returns the register value, or None if it could not be read. On a
+        broken pipe the client is reconnected and the read is retried once.
+        """
+        registerValue = None
         try:
-            registerValue = self._modbusClient.read_input_registers(register, count=1).registers[0]
+            registerValue = self._read_register(register)
         except BrokenPipeError:
             _LOGGER.error("Broken pipe error will try to reconnect")
             self._modbusClient.close()
             self._modbusClient.connect()
             _LOGGER.error("Reconnected to modbus")
+            try:
+                registerValue = self._read_register(register)
+            except BrokenPipeError:
+                _LOGGER.error("Broken pipe error again after reconnect")
         # Sleep to avoid modbus error
         await asyncio.sleep(0.02)
         if registerValue is not None:
@@ -128,3 +137,10 @@ class ModbusCoordinator(DataUpdateCoordinator):
         else:
             _LOGGER.error("Failed to read register at %s", register)
             return None
+
+    def _read_register(self, register):
+        """Read a single input register, returning None on a Modbus error response."""
+        response = self._modbusClient.read_input_registers(register, count=1)
+        if response.isError() or not response.registers:
+            return None
+        return response.registers[0]
