@@ -31,35 +31,22 @@ Or manually add the integration repository to HACS.
 - **Long-term statistics**: All sensors report `state_class: measurement`, so Home Assistant keeps long-term statistics for them.
 
 ## Energy Dashboard
-The integration provides **power** sensors (W) and a **battery state of charge** sensor (%), which the [Energy dashboard](https://www.home-assistant.io/docs/energy/) accepts directly:
-
-| Sensor | `device_class` | `state_class` | Unit |
-|---|---|---|---|
-| Power sensors | `power` | `measurement` | W |
-| Battery State | `battery` | `measurement` | % |
-
-Where to use each sensor:
+The integration provides **energy (kWh)** sensors (`device_class: energy`, `state_class: total_increasing`), which the [Energy dashboard](https://www.home-assistant.io/docs/energy/) lists directly. They integrate the power values over time and keep their total across restarts.
 
 | Energy dashboard field | Plexlog sensor |
 |---|---|
-| Electricity grid → Power measurement | Network Usage |
-| Solar panels → Solar production power | Solar Power Register One / Two |
-| Home battery storage → Power measurement | Battery Usage |
-| Home battery storage → State of charge | Battery State |
-| Home consumption / Individual devices → Power | Current Power Usage Register One / Two |
+| Electricity grid → Grid consumption | Grid Import Energy |
+| Electricity grid → Return to grid | Grid Export Energy |
+| Solar panels → Solar production | Solar Energy Register One / Two |
+| Home battery storage → Energy going in | Battery Charge Energy |
+| Home battery storage → Energy coming out | Battery Discharge Energy |
+| Individual devices | Home Consumption Energy |
 
-The integration does not provide energy (kWh) sensors. To set up the dashboard:
+Grid import is the positive part of Network Usage, export the negative part. Battery discharge is the positive part of Battery Usage, charging the negative part.
 
-1. Go to **Settings** > **Dashboards** > **Energy**.
-2. Add a source (solar panels, grid or home battery) and select the matching Plexlog power sensor.
-3. Select **Save**. Home Assistant suggests an [Integration (Riemann sum integral)](https://www.home-assistant.io/integrations/integration/) helper that calculates kWh from the power sensor. Select **Create**.
+To set up the dashboard, go to **Settings** > **Dashboards** > **Energy**, add the sources and select the matching sensors above. The totals start at 0 when the sensors are created, and gaps longer than 5 minutes (for example when the device is offline) are not counted.
 
-For **grid** and **home battery** sources, set **Type of power measurement**. Home Assistant expects grid import and battery discharge to be positive. If the flows show the wrong direction, select **Inverted**. See [Power measurement sign conventions](https://www.home-assistant.io/docs/energy/faq/#power-measurement-sign-conventions).
-
-The kWh helpers start counting when they are created, so earlier values are not included.
-
-If a sensor does not show up in the selection list, see the [Energy FAQ troubleshooting section](https://www.home-assistant.io/docs/energy/faq/#symptom-the-sensor-doesnt-appear-in-the-selection-list).
-
+The power sensors (W) and Battery State (%) are still available, for example for the power-flow card.
 
 ## Technical Details
 

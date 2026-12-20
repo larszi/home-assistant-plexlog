@@ -18,10 +18,11 @@ class ModbusCoordinator(DataUpdateCoordinator):
     # Registers to read from the modbus device
     registers_to_read = [0, 1, 2, 3, 36, 37, 38]
 
-    _data: dict[int, int] = {}
-    
     def __init__(self, hass, config):
         """Initialize coordinator."""
+        # Per-instance data; derived registers 100/101 default to None so
+        # sensors don't raise KeyError if the first refresh fails.
+        self._data: dict[int, int | None] = {100: None, 101: None}
 
         self.ip_address = config.data[CONF_IP_ADDRESS]
         self.port = config.data[CONF_PORT]
@@ -65,11 +66,7 @@ class ModbusCoordinator(DataUpdateCoordinator):
         _LOGGER.debug("Updating _async_update_data ModbusCoordinator")
         try:
             # Try to read old power usage, this will fail if it's the first time we read data
-            old_power_usage = None
-            try: 
-                old_power_usage = self._data[3]
-            except KeyError:
-                old_power_usage = 0
+            old_power_usage = self._data.get(3) or 0
 
             # Read all registers from modbus device
             for register in self.registers_to_read:
@@ -80,6 +77,16 @@ class ModbusCoordinator(DataUpdateCoordinator):
             current_power_usage = self._data[3]
             current_battery_power_one = self._data[37]
             current_battery_power_two = self._data[38]
+            if None in (
+                current_solar_power,
+                current_power_usage,
+                current_battery_power_one,
+                current_battery_power_two,
+            ):
+                _LOGGER.error("Incomplete Modbus read, skipping derived values")
+                self._data[100] = None
+                self._data[101] = None
+                return
             battery_usage = 0
 
              # Handle bad data by current_power_usage being too high
@@ -109,7 +116,7 @@ class ModbusCoordinator(DataUpdateCoordinator):
 
     def getRegisterValue(self, register):
         """Fetch data from internal data dict."""
-        return self._data[register]
+        return self._data.get(register)
     
 
     async def read_one_input_register(self, register):
