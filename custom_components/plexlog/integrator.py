@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 MAX_GAP_SECONDS = 300
+MAX_POWER_WATTS = 30000
 
 
 def split(value: float | None, part: str) -> float | None:
@@ -22,15 +23,23 @@ def split(value: float | None, part: str) -> float | None:
 class EnergyIntegrator:
     """Trapezoidal integration of power (W) into energy (kWh)."""
 
-    def __init__(self, total_kwh: float = 0.0, max_gap_s: float = MAX_GAP_SECONDS):
+    def __init__(
+        self,
+        total_kwh: float = 0.0,
+        max_gap_s: float = MAX_GAP_SECONDS,
+        max_power_w: float = MAX_POWER_WATTS,
+    ):
         self.total_kwh = total_kwh
+        self._max_power_w = max_power_w
         self._max_gap_s = max_gap_s
         self._last_power: float | None = None
         self._last_time: float | None = None
 
     def update(self, power_w: float | None, timestamp_s: float) -> float:
         """Add a sample and return the running total in kWh."""
-        if power_w is None:
+        # Missing or implausible (e.g. register overflow) samples are dropped
+        # and the baseline reset so they never contribute energy.
+        if power_w is None or abs(power_w) > self._max_power_w:
             self._last_power = None
             self._last_time = None
             return self.total_kwh

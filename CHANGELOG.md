@@ -2,6 +2,7 @@
 
 - Added energy (kWh) sensors (`device_class: energy`, `state_class: total_increasing`) so Plexlog data can be selected in the Energy dashboard: Solar Energy Register One/Two, Grid Import/Export Energy, Battery Charge/Discharge Energy and Home Consumption Energy. Totals are integrated from the power values and restored after restarts.
 - Fixed a `KeyError` on Network Usage / Battery Usage when the first Modbus refresh fails; coordinator data is now per instance.
+- Energy sensors ignore implausible power samples (above 30 kW, e.g. register overflow) so bad reads don't create fake import/export energy.
 - Added unit tests for the energy integration.
 
 - All sensors now set `state_class: measurement`, so Home Assistant keeps long-term statistics and the sensors can be selected in the Energy dashboard.

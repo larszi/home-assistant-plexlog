@@ -70,3 +70,18 @@ def test_realistic_20s_polling():
     for n in range(181):  # 1 hour at 20 s
         i.update(1000, n * 20)
     assert i.total_kwh == pytest.approx(1.0)
+
+
+def test_implausible_sample_is_ignored():
+    i = EnergyIntegrator(max_power_w=30000)
+    i.update(1000, 0)
+    assert i.update(-61042, 20) == pytest.approx(1000 * 0 / 3_600_000)
+    # baseline reset: next valid sample adds nothing
+    assert i.update(1000, 40) == 0
+    assert i.update(1000, 60) > 0
+
+
+def test_limit_boundary_is_accepted():
+    i = EnergyIntegrator(max_power_w=30000)
+    i.update(30000, 0)
+    assert i.update(30000, 20) > 0
