@@ -11,6 +11,7 @@ from homeassistant.helpers.update_coordinator import CoordinatorEntity
 from . import ModbusCoordinator
 from .const import DOMAIN
 from . import PlexloggerEntry
+from .energy import PlexlogEnergySensor
 
 
 _LOGGER = logging.getLogger(__name__)
@@ -21,6 +22,20 @@ SCAN_INTERVAL = timedelta(seconds=25)
 current_power_usage_global = None
 solar_power_global = None
 battery_usage_global = None
+
+
+# key, name, coordinator register, part of signed value, icon
+# Network Usage (100): positive = grid import, negative = export.
+# Battery Usage (101): positive = discharging, negative = charging.
+ENERGY_SENSORS = [
+    ("solar_energy_reg_one", "Solar Energy Register One", 0, "all", "mdi:solar-power-variant"),
+    ("solar_energy_reg_two", "Solar Energy Register Two", 1, "all", "mdi:solar-power-variant"),
+    ("grid_import_energy", "Grid Import Energy", 100, "positive", "mdi:transmission-tower-export"),
+    ("grid_export_energy", "Grid Export Energy", 100, "negative", "mdi:transmission-tower-import"),
+    ("battery_charge_energy", "Battery Charge Energy", 101, "negative", "mdi:battery-arrow-up"),
+    ("battery_discharge_energy", "Battery Discharge Energy", 101, "positive", "mdi:battery-arrow-down"),
+    ("home_consumption_energy", "Home Consumption Energy", 3, "all", "mdi:flash"),
+]
 
 
 async def async_setup_entry(hass, entry: PlexloggerEntry, async_add_entities):
@@ -38,6 +53,10 @@ async def async_setup_entry(hass, entry: PlexloggerEntry, async_add_entities):
         BatteryState(coordinator, entry),
         BatteryUsage(coordinator, entry),
         NetworkUsage(coordinator, entry),
+    ]
+    entities += [
+        PlexlogEnergySensor(coordinator, entry, key=key, name=name, register=reg, part=part, icon=icon)
+        for key, name, reg, part, icon in ENERGY_SENSORS
     ]
     async_add_entities(entities)
 
